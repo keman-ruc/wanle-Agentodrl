@@ -15,16 +15,20 @@ from langgraph.graph import StateGraph, END
 from mongodb import MongoDBManager
 from ODRL_Check import validate_odrl_against_shacl
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
+
 # --- 用户需要配置的常量 ---
 
 # MongoDB 配置
 MONGO_URI = "mongodb://localhost:27017/"
 MONGO_DB_NAME = "odrl3_final"
 COLLECTION_NAME = "e1_41nano_2"
-
-# OpenAI API Key (请确保环境变量 OPENAI_API_KEY 已设置)
-# 或者取消下一行注释并提供文件路径
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\ALL_API_KEY1.txt"
 
 # SHACL 文件路径 (真实路径)
 SHACL_PATHS = {
@@ -218,15 +222,7 @@ class EvaluationState(TypedDict):
 
 def initialize_llm_clients():
     """初始化LLM和结构化输出链"""
-    try:
-        with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-            api_key = f.read().strip()
-    except FileNotFoundError:
-        raise ValueError(f"错误：环境变量 'OPENAI_API_KEY' 未设置，也未在 {API_KEY_PATH} 找到文件。")
-    if not api_key:
-        raise ValueError("请设置 OPENAI_API_KEY 环境变量或在代码中提供 API_KEY_PATH")
-
-    llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0.0, api_key=api_key, base_url="https://zzzzapi.com/v1")
+    llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0.0, api_key=api_key, base_url=base_url)
     # 返回一个字典，包含两种新角色的客户端
     return {
         "identifier": llm.with_structured_output(SemanticPointIdentification),

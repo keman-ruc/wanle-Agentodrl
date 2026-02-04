@@ -10,14 +10,19 @@ from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, END
 from langgraph.types import Send
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
 
 # --- 1. 配置 ---
 # 输入文件：包含待扩充的 usecase
 INPUT_JSON_PATH = r"ODRL_V3\data_preparation\complex_usecases_progression.json"
 # 输出文件：保存扩充后的 usecase
 OUTPUT_JSON_PATH = r"ODRL_V3\result\generated_usecases\final_usecases\gen_complex_usecases_progression3.json"
-# OpenAI API Key 路径
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\ALL_API_KEY.txt"
 # 使用的 LLM 模型
 LLM_MODEL_NAME = "gpt-4.1"
 # 每个 usecase 生成的变体数量
@@ -37,14 +42,7 @@ class WorkflowState(TypedDict):
     augmented_texts: Annotated[list, operator.add]
 
 # --- 3. LLM 及 Prompt 初始化 (只保留扩充部分) ---
-try:
-    with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-        api_key = f.read().strip()
-except FileNotFoundError:
-    print(f"错误: 未找到 API 密钥文件于 {API_KEY_PATH}")
-    exit()
-
-llm = ChatOpenAI(model=LLM_MODEL_NAME, temperature=0.2, api_key=api_key , base_url="https://zzzzapi.com/v1")
+llm = ChatOpenAI(model=LLM_MODEL_NAME, temperature=0.2, api_key=api_key , base_url=base_url)
 structured_llm = llm.with_structured_output(JsonStringList)
 
 # 变体生成 Prompt ([已再次修改] 强化逻辑自洽和数量约束)

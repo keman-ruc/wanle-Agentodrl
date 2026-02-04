@@ -23,15 +23,20 @@ from prompt.splitter_prompt import splitter_prompt
 
 from log import TokenUsageCallbackHandler
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
+
 # --- 1. LLM 初始化 ---
 # 仅实例化回调处理器，但不在LLM初始化时附加
 token_tracker = TokenUsageCallbackHandler()
 
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\ALL_API_KEY2.txt"
-with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-    api_key = f.read().strip()
-llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0.0, api_key=api_key, base_url="https://4zapi.com/v1/" )
-llm_for_utils = ChatOpenAI(model="gpt-4.1", temperature=0.1, api_key=api_key, base_url="https://4zapi.com/v1/")
+llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0.0, api_key=api_key, base_url=base_url )
+llm_for_utils = ChatOpenAI(model="gpt-4.1", temperature=0.1, api_key=api_key, base_url=base_url)
 
 # --- 用于语义点识别的 LoRA 模型 ---
 # 重要：请根据实际情况修改这里的 URL 和模型路径
@@ -51,7 +56,7 @@ llm_lora_semantic = ChatOpenAI(
     model="gpt-5-nano",
     openai_api_key=api_key,
     temperature=0.2,
-    base_url="https://4zapi.com/v1/"
+    base_url=base_url
 )
 
 # --- 2. 配置 ---

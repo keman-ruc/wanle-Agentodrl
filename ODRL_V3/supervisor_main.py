@@ -1,3 +1,4 @@
+# 探索性质的代码，用于增强orchestrator为supervisor
 import asyncio
 import json
 import re
@@ -24,16 +25,19 @@ from ODRL_V3.prompt.supervisor_prompt_V1 import supervisor_prompt
 
 from log import TokenUsageCallbackHandler
 
-# --- 1. LLM 初始化 (未改变) ---
-# [新增] 实例化我们自定义的回调处理器
-# [修改] 仅实例化回调处理器，但不在LLM初始化时附加
+# --- 1. LLM 初始化 ---
 token_tracker = TokenUsageCallbackHandler()
 
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\ALL_API_KEY.txt"
-with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-    api_key = f.read().strip()
-llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0.0, api_key=api_key, base_url="https://4zapi.com/v1/")
-llm_for_utils = ChatOpenAI(model="gpt-4.1-mini", temperature=0.1, api_key=api_key, base_url="https://4zapi.com/v1/")
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
+
+llm = ChatOpenAI(model="gpt-4.1-nano", temperature=0.0, api_key=api_key, base_url=base_url)
+llm_for_utils = ChatOpenAI(model="gpt-4.1-mini", temperature=0.1, api_key=api_key, base_url=base_url)
 
 # --- 用于语义点识别的 LoRA 模型 ---
 # 重要：请根据实际情况修改这里的 URL 和模型路径

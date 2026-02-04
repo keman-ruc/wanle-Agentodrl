@@ -13,6 +13,15 @@ from langgraph.types import Send
 
 from mongodb import MongoDBManager
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
+
+
 # --- 1. 配置 (请根据您的实际情况替换) ---
 MONGO_URI = "mongodb://localhost:27017/"
 MONGO_DB_NAME = "odrl3"
@@ -37,10 +46,7 @@ class WorkflowState(TypedDict):
     final_data: Annotated[list, operator.add]
 
 # --- 3. LLM 及 Prompt 初始化 ---
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\OPENAI_API_KEY.txt"
-with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-    api_key = f.read().strip()
-llm = ChatOpenAI(model=LLM_MODEL_NAME, temperature=0.3, api_key=api_key)
+llm = ChatOpenAI(model=LLM_MODEL_NAME, temperature=0.3, api_key=api_key, base_url=base_url)
 structured_llm = llm.with_structured_output(JsonStringList)
 
 augmentation_prompt = ChatPromptTemplate.from_template(

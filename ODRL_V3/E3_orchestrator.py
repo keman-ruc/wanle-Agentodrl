@@ -11,11 +11,16 @@ from langchain_community.callbacks import get_openai_callback
 
 from langgraph.graph import StateGraph, END
 
-# --- 准备工作：设置你的 OpenAI API Key ---
-API_KEY_PATH = r"C:\Users\34085\Desktop\Agent\ALL_API_KEY1.txt"
-with open(API_KEY_PATH, "r", encoding='utf-8') as f:
-    api_key = f.read().strip()
-llm = ChatOpenAI(model="gpt-4.1", temperature=0, api_key=api_key, base_url="https://4zapi.com/v1/" )
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+api_key = os.getenv("LLM_API_KEY")
+base_url = os.getenv("LLM_Base_Url")
+
+# # --- 准备工作：设置你的 OpenAI API Key ---
+llm = ChatOpenAI(model="gpt-4.1", temperature=0, api_key=api_key, base_url=base_url)
 
 # 1. 输入和输出路径配置
 INPUT_FILE_PATH = r"ODRL_V3\data_preparation\merged_final_usecases.json"  # 输入文件路径
